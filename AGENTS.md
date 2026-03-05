@@ -39,3 +39,7 @@ This is the **Ticket Health** feature of the AT-F01 Autotask PSA integration pla
 - The first data sync (`POST /api/sync/trigger`) can take 5–10+ minutes because it pulls all open + recently-closed tickets plus notes/time entries/service calls per ticket from the live Autotask API. This is expected.
 - The `shared` package must be built (`pnpm --filter shared build`) before the backend or frontend can compile. The `pnpm build` script handles the correct order.
 - Autotask API credentials are **never** committed to the repo; they must be provided via environment variables (or Northflank secrets in production).
+- When writing the `.env` file programmatically (e.g. from injected Cursor Cloud secrets), the `AUTOTASK_API_SECRET` value **must** be single-quoted because it contains `$` which dotenv interprets as variable expansion. Use Python or similar to write the file safely rather than shell heredocs.
+- The SQLite database path `./data/ticket-health.db` is relative to the `backend/` directory (pnpm runs the backend process with CWD = `backend/`), so the file ends up at `backend/data/ticket-health.db`.
+- The Autotask API uses status code `5` for "Complete". The closed-ticket query filters by `status = 5` and `completedDate` within the last 7 days.
+- Autotask ticket status IDs are integers (not strings). Common values observed: 1 = New, 5 = Complete, 8 = In Progress, 25/27/30/47/48/55 = various custom statuses. The TicketList UI maps a few known ones to labels; others display as "Status {id}".
